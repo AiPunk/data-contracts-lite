@@ -1,0 +1,18 @@
+id: motor.claims
+version: 1.3.0
+kind: product
+domain: motor
+description: One row per motor claim, without names or contact data.
+owner: {team: Motor Claims Analytics, contact: motor-analytics@example.org}
+implements: [claim-features@1]
+purpose: [claims-statistics, fraud-model-training]
+quality:
+  row_count_min: 5
+  max_null_share: {repair_shop: 0.5}
+fields:
+  - {name: claim_key, type: string, required: true, unique: true, pii: pseudonymized, description: Hash of the claim number}
+  - {name: reported_on, type: date, required: true, description: Date the claim was reported}
+  - {name: amount_eur, type: number, required: true, min: 0, max: 200000, description: Claimed amount}
+  - {name: channel, type: string, required: true, allowed: [online, agent, phone], description: How the claim was reported}
+  - {name: repair_shop, type: string, description: Partner workshop, if any}
+  - {name: towing, type: boolean, description: Vehicle was towed}

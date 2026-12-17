@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "data-contracts-lite"
+version = "0.1.0"
+description = "Lightweight data contracts for data mesh products: policy lint, data validation on DuckDB, breaking-change diff and a static catalog."
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Johannes Forster" }]
+requires-python = ">=3.10"
+dependencies = ["pyyaml>=6", "duckdb>=1.1", "jinja2>=3.1"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.6"]
+
+[project.scripts]
+dclite = "dclite.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+dclite = ["templates/*.j2"]
+
+[tool.ruff]
+line-length = 110
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+ignore = ["E501"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]

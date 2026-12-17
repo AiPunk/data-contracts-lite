@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ title }}</title>
+<style>
+  :root { --ink:#111; --mid:#666; --line:#ddd; --soft:#f4f4f4; }
+  * { box-sizing: border-box; }
+  body { font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); margin: 0; }
+  header, main { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
+  header { padding-top: 40px; padding-bottom: 8px; border-bottom: 2px solid var(--ink); }
+  h1 { margin: 0 0 6px; font-size: 28px; }
+  h2 { margin: 40px 0 12px; font-size: 20px; }
+  h3 { margin: 0; font-size: 17px; }
+  p.intro { color: var(--mid); max-width: 760px; }
+  .links a { margin-right: 16px; color: var(--ink); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; }
+  .card { border: 1px solid var(--line); padding: 16px; }
+  .meta { color: var(--mid); font-size: 13px; margin: 4px 0 10px; }
+  .badge { display: inline-block; font-size: 12px; padding: 1px 8px; border: 1px solid var(--ink); margin-right: 4px; }
+  .ok { background: var(--ink); color: #fff; }
+  .fail { background: #fff; color: var(--ink); border-style: dashed; }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; margin-top: 8px; }
+  th, td { text-align: left; padding: 4px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { background: var(--soft); font-weight: 600; }
+  code { font-size: 12px; }
+  details summary { cursor: pointer; font-size: 13px; color: var(--mid); margin-top: 8px; }
+  footer { max-width: 1040px; margin: 48px auto 32px; padding: 0 24px; color: var(--mid); font-size: 12px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>{{ title }}</h1>
+  {% if intro %}<p class="intro">{{ intro }}</p>{% endif %}
+  {% if links %}<p class="links">{% for l in links %}<a href="{{ l.href }}">{{ l.label }}</a>{% endfor %}</p>{% endif %}
+</header>
+<main>
+{% if interfaces %}
+  <h2>Interfaces</h2>
+  <div class="grid">
+  {% for i in interfaces %}
+    <div class="card">
+      <h3>{{ i.id }} <small>v{{ i.version }}</small></h3>
+      <div class="meta">Implemented by {{ implementers[i.ref] | join(', ') or 'nobody yet' }}</div>
+      <p>{{ i.description }}</p>
+      <details><summary>{{ i.fields | length }} fields</summary>
+        <table><tr><th>Field</th><th>Type</th><th>Rules</th></tr>
+        {% for f in i.fields %}<tr><td><code>{{ f.name }}</code></td><td>{{ f.type }}</td>
+          <td>{% if f.required %}required {% endif %}{% if f.allowed %}{{ f.allowed | join('/') }} {% endif %}{% if f.min is not none %}&ge;{{ f.min }} {% endif %}{% if f.max is not none %}&le;{{ f.max }}{% endif %}</td></tr>{% endfor %}
+        </table>
+      </details>
+    </div>
+  {% endfor %}
+  </div>
+{% endif %}
+
+  <h2>Data products</h2>
+  <div class="grid">
+  {% for p in products %}
+    {% set r = results.get(p.ref) %}
+    {% set fs = findings.get(p.id, []) %}
+    <div class="card">
+      <h3>{{ p.id }} <small>v{{ p.version }}</small></h3>
+      <div class="meta">Domain <strong>{{ p.domain }}</strong> · Owner {{ p.owner.team or "?" }}{% if p.owner.contact %} ({{ p.owner.contact }}){% endif %}</div>
+      <p>{{ p.description }}</p>
+      <p>
+        {% if r %}<span class="badge {{ 'ok' if r.passed else 'fail' }}">data {{ 'valid' if r.passed else 'invalid' }} · {{ r.rows }} rows</span>{% endif %}
+        <span class="badge {{ 'fail' if fs | selectattr('level', 'equalto', 'error') | list else 'ok' }}">policies {{ 'violated' if fs | selectattr('level', 'equalto', 'error') | list else 'ok' }}</span>
+        {% for ref in p.implements %}<span class="badge">implements {{ ref }}</span>{% endfor %}
+      </p>
+      {% if p.purpose %}<div class="meta">Purpose: {{ p.purpose | join(', ') }}</div>{% endif %}
+      <details><summary>{{ p.fields | length }} fields</summary>
+        <table><tr><th>Field</th><th>Type</th><th>Personal data</th></tr>
+        {% for f in p.fields %}<tr><td><code>{{ f.name }}</code></td><td>{{ f.type }}{% if f.required %}, required{% endif %}</td><td>{{ f.pii if f.pii != 'none' else '' }}</td></tr>{% endfor %}
+        </table>
+      </details>
+      {% if fs %}<details><summary>{{ fs | length }} policy findings</summary><ul>{% for f in fs %}<li>{{ f.level }} {{ f.rule }}: {{ f.message }}</li>{% endfor %}</ul></details>{% endif %}
+      {% if r and not r.passed %}<details open><summary>Failed checks</summary><ul>{% for c in r.checks if not c.passed %}<li>{{ c.name }}: {{ c.detail }}</li>{% endfor %}</ul></details>{% endif %}
+    </div>
+  {% endfor %}
+  </div>
+</main>
+<footer>Generated {{ generated }} with data-contracts-lite.</footer>
+</body>
+</html>

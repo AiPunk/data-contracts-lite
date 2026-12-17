@@ -1,0 +1,9 @@
+# Interface: fields every claims data product must offer in the same way.
+id: claim-features
+version: 1.0.0
+kind: interface
+description: Minimal claim features shared across lines of business.
+fields:
+  - {name: claim_key, type: string, required: true}
+  - {name: amount_eur, type: number, required: true, min: 0}
+  - {name: channel, type: string, required: true, allowed: [online, agent, phone]}

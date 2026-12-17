@@ -1,0 +1,12 @@
+# Deliberately flawed contract: run `dclite lint examples/contracts` to see the findings.
+id: household.claims
+version: "2.0"
+kind: product
+domain: household
+owner: {team: Household Claims}
+implements: [claim-features@1]
+fields:
+  - {name: claim_key, type: string, required: true}
+  - {name: policyholder_name, type: string, pii: direct}
+  - {name: amount_eur, type: integer, required: true}
+  - {name: channel, type: string, allowed: [online, agent, phone, letter]}
